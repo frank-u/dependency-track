@@ -99,7 +99,19 @@ public final class Application {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(Application.class);
 
-    public static void main(final String[] args) throws Exception {
+    public static void main(final String[] args) {
+        try {
+            run(args);
+        } catch (Throwable t) {
+            // The management server is started early and runs on non-daemon threads.
+            // If startup fails after that, the JVM would otherwise keep running with
+            // passing health checks, but without serving any requests on the main port.
+            LOGGER.error("Unrecoverable error in main thread, exiting", t);
+            System.exit(1);
+        }
+    }
+
+    private static void run(final String[] args) throws Exception {
         SLF4JBridgeHandler.removeHandlersForRootLogger();
         SLF4JBridgeHandler.install();
 
